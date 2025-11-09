@@ -49,8 +49,8 @@ func SetupGRPCClient() (*api.AuthClient, error) {
 	return &grpcClient, nil
 }
 
-// RegisterUser Registers the user with the given password and returns a message, if successful
-func Register(grpcClient api.AuthClient, user, password string) (*RegRes, error) {
+// RegisterUser Registers the user with the given hash and returns a message, if successful
+func Register(grpcClient api.AuthClient, user, hash string) (*RegRes, error) {
 
 	// Generate the system parameters
 	cpzkp, err := cp_zkp.NewCPZKP()
@@ -65,9 +65,9 @@ func Register(grpcClient api.AuthClient, user, password string) (*RegRes, error)
 		return nil, err
 	}
 
-	// Get the secret value `x` by converting the password uniquely to big Int
-	x := getSecretValue(password)
-	log.Println("[grpcClient-Prover] Transformed password in to a secret value `x`")
+	// Get the secret value `x` by converting the hash uniquely to big Int
+	x := getSecretValue(hash)
+	log.Println("[grpcClient-Prover] Transformed hash in to a secret value `x`")
 
 	// Create a new Prover (Client) based on the generated secret value `x`
 	// to calculate the y1 and y2 params
@@ -99,7 +99,7 @@ func Register(grpcClient api.AuthClient, user, password string) (*RegRes, error)
 
 // LogIn : Validates the login credentials using the Chaum-Pedersen Zero-Knowledge Proof
 // protocol and returns a succesful message for a valid login
-func LogIn(grpcClient api.AuthClient, user, password string) (*LogInRes, error) {
+func LogIn(grpcClient api.AuthClient, user, hash string) (*LogInRes, error) {
 
 	// Generate the system parameters
 	cpzkp, err := cp_zkp.NewCPZKP()
@@ -114,10 +114,10 @@ func LogIn(grpcClient api.AuthClient, user, password string) (*LogInRes, error) 
 		return nil, err
 	}
 
-	// Get the secret value `x` by converting the password uniquely to big Int
-	x := getSecretValue(password)
+	// Get the secret value `x` by converting the hash uniquely to big Int
+	x := getSecretValue(hash)
 
-	log.Println("[grpcClient-Prover] Retrieved secret value `x` from the input password")
+	log.Println("[grpcClient-Prover] Retrieved secret value `x` from the input hash")
 
 	// Create a new Prover (Client) based on the generated secret value `x`
 	// to calculate the r1 and r2 params for committing the proof
@@ -176,8 +176,19 @@ func LogIn(grpcClient api.AuthClient, user, password string) (*LogInRes, error) 
 
 }
 
-// getSecretValue gets the secret value `x` by converting the password uniquely to big Int
-func getSecretValue(password string) *big.Int {
-	// Get the secret value `x` by converting the password uniquely to big Int
-	return util.StringToUniqueBigInt(password)
+// getSecretValue gets the secret value `x` by converting the hash uniquely to big Int
+func getSecretValue(hash string) *big.Int {
+	// For testing purposes, use a fixed hash if no hash is provided
+	if hash == "" {
+		hash = getFixedTestHash()
+	}
+	// Get the secret value `x` by converting the hash uniquely to big Int
+	return util.StringToUniqueBigInt(hash)
+}
+
+// getFixedTestHash returns a fixed hash value for testing purposes
+func getFixedTestHash() string {
+	// This is a fixed hash value for testing - in production this would be generated
+	// from actual password hashing algorithms like bcrypt, scrypt, etc.
+	return "test_hash_12345_abcdef"
 }

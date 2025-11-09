@@ -13,13 +13,13 @@ import (
 )
 
 var (
-	user     string
-	password string
+	user string
+	hash string
 )
 
 func SetupFlags() {
 	RootCmd.PersistentFlags().StringVarP(&user, "user", "u", "", "User")
-	RootCmd.PersistentFlags().StringVarP(&password, "password", "p", "", "Password")
+	RootCmd.PersistentFlags().StringVarP(&hash, "hash", "x", "", "Hash (optional - uses fixed test hash if not provided)")
 	RootCmd.AddCommand(registerCmd)
 	RootCmd.AddCommand(loginCmd)
 }
@@ -31,8 +31,9 @@ var RootCmd = &cobra.Command{
 
 		color.Yellow("************************ Welcome to Chaum-Pedersen ZKP based Authentication CLI *****************")
 		color.Yellow("Please use 'register' or 'login' subcommands.")
-		color.Yellow("To register a new user run: `go run main.go -register -u <username> -p <password>`")
-		color.Yellow("To login a registered user run: `go run main.go -login -u <username> -p <password>`")
+		color.Yellow("To register a new user run: `go run main.go register -u <username> [-x <hash>]`")
+		color.Yellow("To login a registered user run: `go run main.go login -u <username> [-x <hash>]`")
+		color.Yellow("Note: If no hash is provided, a fixed test hash will be used")
 		color.Yellow("To exit this terminal press CTRL+C")
 
 		// Setup a signal handler to capture interrupt and termination signals
@@ -53,7 +54,7 @@ var registerCmd = &cobra.Command{
 		if err != nil {
 			log.Fatalf("error setting up grpc client %s", err.Error())
 		}
-		regRes, err := client.Register(*grpcClient, user, password)
+		regRes, err := client.Register(*grpcClient, user, hash)
 		if err != nil {
 			return
 		}
@@ -75,7 +76,7 @@ var loginCmd = &cobra.Command{
 		if err != nil {
 			log.Fatalf("error setting up grpc client %s", err.Error())
 		}
-		loginRes, err := client.LogIn(*grpcClient, user, password)
+		loginRes, err := client.LogIn(*grpcClient, user, hash)
 		if err != nil {
 			return
 		}

@@ -191,7 +191,7 @@ func (s *grpcServer) VerifyAuthentication(ctx context.Context, req *api.Authenti
 	*api.AuthenticationAnswerResponse, error) {
 
 	// First check if the authentication id passed is valid
-	if _, idExists := s.AuthDir[req.AuthId]; !idExists {
+	if _, idExists := s.AuthDir[req.AuthId]; !idExists { 
 		return nil, fmt.Errorf("invalid authentication id: %s specified", req.AuthId)
 	}
 

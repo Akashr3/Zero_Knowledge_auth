@@ -1,4 +1,4 @@
-# Zero-Knowledge Proof (ZKP) Authentication Protocol
+l# Zero-Knowledge Proof (ZKP) Authentication Protocol
 
 This repository implements a Zero-Knowledge Proof (ZKP) authentication protocol as a Proof-of-Concept application. The ZKP protocol is a viable alternative to password hashing in an authentication schema. The main goal of this project is to support one-factor authentication, which involves exact matching of a number (registration password) stored during registration and another number (login password) generated during the login process. 
 
